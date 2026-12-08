@@ -3,6 +3,7 @@ import axios from 'axios';
 import { IoChatbubbles } from "react-icons/io5";
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { API_BASE_URL } from '../config';
 
 const Chatbot = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -31,7 +32,7 @@ const Chatbot = () => {
         setIsTyping(true);
 
         try {
-            const response = await axios.post('http://localhost:9000/chatbot', { message: input });
+            const response = await axios.post(`${API_BASE_URL}/chatbot`, { message: input });
             const botReply = response.data.reply;
             setMessages([...newMessages, { sender: 'bot', text: botReply }]);
         } catch (error) {

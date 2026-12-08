@@ -1,17 +1,12 @@
-import crypto from 'crypto';
-import bcrypt from 'bcrypt';
 import express from 'express';
-import { getUserByEmail, createUser } from '../db/users';
-import { random, authentication } from '../helpers';
-
-const BCRYPT_ROUNDS = 12;
+import { getUserByEmail, createUser, hashSessionToken, isInvestmentType } from '../db/users';
+import { random, hashPassword, verifyPassword, verifyLegacyPassword } from '../helpers';
 const MIN_PASSWORD_LENGTH = 8;
 const MAX_PASSWORD_LENGTH = 72;
 const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 // Real bcrypt hash used only so a missing account takes about as long as a real check.
 const DUMMY_PASSWORD_HASH = '$2b$12$XllipxDMJa3Y/UJtiYMzbOwF4XtFfzGfjLC4PU.RLerhwMGntpto2';
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const INVESTMENT_TYPES = ['real-estate', 'gold', 'dollars', 'stocks', 'other'];
 
 type PublicUserSource = {
   _id?: unknown;
@@ -33,17 +28,6 @@ const toPublicUser = (user: PublicUserSource) => ({
 const readString = (value: unknown): string =>
   typeof value === 'string' ? value.trim() : '';
 
-const hashesMatch = (left: string, right: string): boolean => {
-  const leftBuffer = Buffer.from(left);
-  const rightBuffer = Buffer.from(right);
-
-  if (leftBuffer.length !== rightBuffer.length) {
-    return false;
-  }
-
-  return crypto.timingSafeEqual(leftBuffer, rightBuffer);
-};
-
 const isBcryptHash = (hash: string): boolean =>
   hash.startsWith('$2a$') || hash.startsWith('$2b$') || hash.startsWith('$2y$');
 
@@ -53,21 +37,25 @@ const passwordMatches = async (
   salt?: string
 ): Promise<boolean> => {
   if (isBcryptHash(storedHash)) {
-    return bcrypt.compare(password, storedHash);
+    return verifyPassword(password, storedHash);
   }
 
   if (!salt) {
     return false;
   }
 
-  return hashesMatch(storedHash, authentication(salt, password));
+  return verifyLegacyPassword(salt, password, storedHash);
 };
 
 const setSessionCookie = (res: express.Response, sessionToken: string) => {
   res.cookie('MODAR-AUTH', sessionToken, {
     path: '/',
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
+    // COOKIE_SECURE lets a plain-HTTP Docker/local deployment keep working.
+    secure:
+      process.env.COOKIE_SECURE !== undefined
+        ? process.env.COOKIE_SECURE === 'true'
+        : process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     maxAge: SESSION_MAX_AGE_MS,
   });
@@ -100,12 +88,12 @@ export const login = async (
     }
 
     if (!isBcryptHash(user.authentication.password)) {
-      user.authentication.password = await bcrypt.hash(password, BCRYPT_ROUNDS);
+      user.authentication.password = await hashPassword(password);
       user.authentication.salt = undefined;
     }
 
     const sessionToken = random();
-    user.authentication.sessionToken = sessionToken;
+    user.authentication.sessionToken = hashSessionToken(sessionToken);
     await user.save();
 
     setSessionCookie(res, sessionToken);
@@ -147,9 +135,11 @@ export const register = async (req: express.Request, res: express.Response): Pro
       return res.status(400).json({ message: 'Occupation must be 100 characters or fewer' });
     }
 
-    if (investmentType && !INVESTMENT_TYPES.includes(investmentType)) {
+    if (investmentType && !isInvestmentType(investmentType)) {
       return res.status(400).json({ message: 'Invalid investment type' });
     }
+
+    const parsedInvestmentType = isInvestmentType(investmentType) ? investmentType : undefined;
 
     const existingUser = await getUserByEmail(email);
 
@@ -157,19 +147,26 @@ export const register = async (req: express.Request, res: express.Response): Pro
       return res.status(400).json({ message: 'User with this email already exists' });
     }
 
-    const hashedPassword = await bcrypt.hash(password, BCRYPT_ROUNDS);
+    const hashedPassword = await hashPassword(password);
     const user = await createUser({
       email,
       username,
       occupation: occupation || undefined,
-      investmentType: investmentType || undefined,
-      authentication: {
-        password: hashedPassword,
-      },
+      investmentType: parsedInvestmentType,
+      passwordHash: hashedPassword,
     });
 
     return res.status(201).json(toPublicUser(user));
   } catch (error) {
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      (error as { code?: number }).code === 11000
+    ) {
+      return res.status(400).json({ message: 'User with this email already exists' });
+    }
+
     console.error('Registration error:', error);
     return res.status(500).json({ message: 'Internal server error' });
   }

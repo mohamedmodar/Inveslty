@@ -91,12 +91,13 @@ Node.js / Express API
 ## Repository Structure
 
 ```text
-Inveslty/
+investly/
 ├── backend/
 │   ├── data/                 # Market datasets and prompt templates
 │   ├── predictor/            # Python prediction service
 │   │   ├── main.py
-│   │   └── requirements.txt
+│   │   ├── requirements.txt
+│   │   └── Dockerfile
 │   ├── src/
 │   │   ├── controllers/      # Request handling and application logic
 │   │   ├── db/               # Mongoose models and database operations
@@ -104,18 +105,73 @@ Inveslty/
 │   │   ├── middlewares/
 │   │   └── router/
 │   ├── package.json
-│   └── tsconfig.json
-└── frontend/
-    ├── src/
-    │   ├── components/
-    │   ├── context/
-    │   ├── App.jsx
-    │   └── main.jsx
-    ├── package.json
-    └── vite.config.js
+│   ├── tsconfig.json
+│   ├── Dockerfile
+│   └── .env.example
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── config.js         # Single source of truth for the API base URL
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   ├── package.json
+│   ├── vite.config.js
+│   ├── nginx.conf
+│   ├── Dockerfile
+│   └── .env.example
+├── docker-compose.yml
+└── .env.example
 ```
 
-## Getting Started
+## Quick Start with Docker (recommended)
+
+The whole stack — MongoDB, the Python prediction service, the Express API, and the nginx-served React build — starts with one command.
+
+### 1. Configure
+
+```bash
+cp .env.example .env
+```
+
+Open `.env` and set at least `GEMINI_API_KEY`. Every other value has a working default.
+
+### 2. Build and start
+
+```bash
+docker compose up --build -d
+```
+
+| Service | Address | Notes |
+|---|---|---|
+| Web app | http://localhost:8080 | nginx serves the SPA and proxies `/api` to the API |
+| REST API | http://localhost:9000 | direct access, also exposes `/health` |
+| Prediction service | internal (`predictor:8000`) | reached through the API only |
+| MongoDB | internal (`mongo:27017`) | data persisted in the `mongo_data` volume |
+
+### 3. Verify
+
+```bash
+docker compose ps
+curl http://localhost:9000/health
+```
+
+### 4. Stop
+
+```bash
+docker compose down       # stop the stack
+docker compose down -v    # stop and delete the MongoDB volume
+```
+
+**How the pieces fit together**
+
+- The browser only talks to port `8080`. nginx forwards `/api/*` to the API container (`/api/auth/login` → `/auth/login`), so every request is same-origin and session cookies work without CORS.
+- The frontend bundle is built with `VITE_API_URL=/api`, so no host names are baked into the JavaScript.
+- The API reaches the prediction service through `PREDICTOR_API_URL=http://predictor:8000`.
+- `COOKIE_SECURE=false` is required while the stack is served over plain HTTP. Set it to `true` behind HTTPS, otherwise the browser drops the session cookie.
+- The bundled MongoDB container has no authentication and is **not** meant for public deployments. Set the four `MONGO_*` variables to point the API at MongoDB Atlas instead.
+
+## Getting Started (local development)
 
 The frontend, backend API, MongoDB database, and Python prediction service run as separate processes during local development.
 
@@ -141,22 +197,30 @@ cd backend
 npm install
 ```
 
-Create a `.env` file inside the `backend/` directory:
+Create a `.env` file inside the `backend/` directory (copy `backend/.env.example`):
 
 ```env
-MONGO_USERNAME=your_mongodb_username
-MONGO_PASSWORD=your_mongodb_password
-MONGO_CLUSTER_URL=your_mongodb_cluster_host
-MONGO_DATABASE=your_database_name
-GEMINI_API_KEY=your_gemini_api_key
+PORT=9000
+NODE_ENV=development
+CORS_ORIGIN=http://localhost:5173
+MONGO_URI=mongodb://127.0.0.1:27017/investly
 PREDICTOR_API_URL=http://127.0.0.1:8000
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
-The four `MONGO_*` variables are required for the backend to start.
+What each variable does:
 
-`GEMINI_API_KEY` is required for the investment-guidance endpoint.
-
-`PREDICTOR_API_URL` is optional. The backend defaults to `http://localhost:8000`.
+| Variable | Required | Default | Purpose |
+|---|---|---|---|
+| `MONGO_URI` | No | `mongodb://127.0.0.1:27017/investly` | Local MongoDB connection string |
+| `MONGO_USERNAME` / `MONGO_PASSWORD` / `MONGO_CLUSTER_URL` / `MONGO_DATABASE` | No | — | Set **all four** to use MongoDB Atlas instead of `MONGO_URI` |
+| `GEMINI_API_KEY` | For AI features | — | Investment guidance and chatbot |
+| `GEMINI_MODEL` | No | `gemini-3.5-flash-lite` | Gemini model id |
+| `PREDICTOR_API_URL` | No | `http://localhost:8000` | Python prediction service base URL |
+| `CORS_ORIGIN` | No | `http://localhost:5173` | Comma-separated list of allowed browser origins |
+| `COOKIE_SECURE` | No | `true` in production | Force the session cookie `Secure` flag on or off |
+| `PORT` | No | `9000` | API port |
 
 
 

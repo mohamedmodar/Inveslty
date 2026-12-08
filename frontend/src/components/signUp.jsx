@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import logoImage from '../assets/logo.png'
+import { API_BASE_URL } from '../config'
 
 const SignUpPage = () => {
   const [formData, setFormData] = useState({
@@ -34,7 +35,7 @@ const SignUpPage = () => {
     }
 
     try {
-      const response = await fetch('http://localhost:9000/auth/register', {
+      const response = await fetch(`${API_BASE_URL}/auth/register`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

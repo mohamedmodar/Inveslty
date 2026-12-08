@@ -43,7 +43,7 @@ class PredictionResponse(BaseModel):
 CURRENT_DIR = Path(__file__).parent
 BACKEND_DIR = CURRENT_DIR.parent # Move up from /predictor to /backend
 
-MODEL_PATH = os.getenv("MODEL_PATH", str("price_predictor_model.pkl"))
+MODEL_PATH = os.getenv("MODEL_PATH", str(CURRENT_DIR / "price_predictor_model.pkl"))
 DISTRICT_DATA_PATH = os.getenv("DISTRICT_DATA_PATH", str(BACKEND_DIR / "data/district_df.csv"))
 
 model = None

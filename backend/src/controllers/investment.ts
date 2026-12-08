@@ -82,7 +82,7 @@ export const getInvestmentAdvice = async (req: express.Request, res: express.Res
 
         
         const historical_data_json = JSON.parse(historical_data_raw);
-        const historical_data_summary = JSON.stringify(historical_data_raw, null, 2);
+        const historical_data_summary = JSON.stringify(historical_data_json, null, 2);
         
         // --- 2. Summarize Data for the Prompt ---
         // For now, we are creating a structured summary of the area/neighborhood info.
@@ -121,7 +121,9 @@ export const getInvestmentAdvice = async (req: express.Request, res: express.Res
             console.log("-----------------------------");
 
             const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-            const model = genAI.getGenerativeModel({ model: "gemini-3.8-flash" });
+            const model = genAI.getGenerativeModel({
+                model: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
+            });
 
             const result = await model.generateContent(prompt);
             const response = await result.response;

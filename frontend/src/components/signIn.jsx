@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '../context/UserContext';
+import { API_BASE_URL } from '../config';
 import logoImage from '../assets/logo.png'
 
 const SignInPage = () => {
@@ -28,7 +29,7 @@ const SignInPage = () => {
     setLoading(true);
 
     try {
-      const response = await fetch('http://localhost:9000/auth/login', {
+      const response = await fetch(`${API_BASE_URL}/auth/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

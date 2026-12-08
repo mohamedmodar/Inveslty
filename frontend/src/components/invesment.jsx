@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from './Navbar';
 import { useUser } from '../context/UserContext';
+import { API_BASE_URL } from '../config';
 
 const InvestmentPage = () => {
   const { user } = useUser();
@@ -101,7 +102,7 @@ const InvestmentPage = () => {
     };
 
     try {
-      const response = await fetch('http://localhost:9000/investment-advice', {
+      const response = await fetch(`${API_BASE_URL}/investment-advice`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

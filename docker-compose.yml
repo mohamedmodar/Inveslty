@@ -1,0 +1,84 @@
+name: investly
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - investly
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  predictor:
+    build:
+      context: ./backend
+      dockerfile: predictor/Dockerfile
+    image: investly-predictor:latest
+    restart: unless-stopped
+    environment:
+      MODEL_PATH: /app/predictor/price_predictor_model.pkl
+      DISTRICT_DATA_PATH: /app/data/district_df.csv
+    networks:
+      - investly
+    expose:
+      - "8000"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: investly-backend:latest
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "9000"
+      # Set to "true" only when the API is served over HTTPS.
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
+      MONGO_URI: mongodb://mongo:27017/investly
+      PREDICTOR_API_URL: http://predictor:8000
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      # Fill these in to use MongoDB Atlas instead of the bundled container.
+      MONGO_USERNAME: ${MONGO_USERNAME:-}
+      MONGO_PASSWORD: ${MONGO_PASSWORD:-}
+      MONGO_CLUSTER_URL: ${MONGO_CLUSTER_URL:-}
+      MONGO_DATABASE: ${MONGO_DATABASE:-}
+    ports:
+      - "${BACKEND_PORT:-9000}:9000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      predictor:
+        condition: service_started
+    networks:
+      - investly
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: /api
+    image: investly-frontend:latest
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_started
+    networks:
+      - investly
+
+networks:
+  investly:
+    driver: bridge
+
+volumes:
+  mongo_data:
