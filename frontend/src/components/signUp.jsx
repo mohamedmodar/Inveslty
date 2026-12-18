@@ -57,7 +57,7 @@ const SignUpPage = () => {
         setSuccess('Registration successful! Redirecting to login...');
         // Redirect to login page after 2 seconds
         setTimeout(() => {
-          window.location.href = '/signin';
+          window.location.href = `${import.meta.env.BASE_URL}signin`;
         }, 2000);
       } else {
         setError(data.message || 'Registration failed');

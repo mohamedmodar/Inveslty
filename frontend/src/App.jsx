@@ -15,7 +15,7 @@ import ResultPage from './components/SellResultPage'
 function App() {
   return (
     <UserProvider>
-      <Router>
+      <Router basename={import.meta.env.BASE_URL.replace(/\/$/, '') || '/'}>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/home" element={<HomePage />} />
