@@ -1,417 +1,344 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { FiArrowUpRight, FiRefreshCw, FiSearch } from 'react-icons/fi';
 import Navbar from './Navbar';
+import Footer from './Footer';
+import useMarket from '../hooks/useMarket';
+import useNews from '../hooks/useNews';
+import { neighbourhoods, ratingCategories } from '../data/neighbourhoods';
+import { findDistrict, formatEGP } from '../data/districts';
 
-const Community = () => {
-  const [activeTab, setActiveTab] = useState('discussions');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedTag, setSelectedTag] = useState(null);
-  const [sortBy, setSortBy] = useState('recent');
+const topics = [
+  { key: 'property', label: 'Property', dot: 'bg-brand', active: 'bg-brand text-white' },
+  { key: 'gold', label: 'Gold', dot: 'bg-gold', active: 'bg-gold text-ink' },
+  { key: 'currency', label: 'Pound and dollar', dot: 'bg-sea', active: 'bg-sea text-white' },
+];
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1
-      }
-    }
-  };
-
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        duration: 0.5
-      }
-    }
-  };
-
-  const discussions = [
-    {
-      id: 1,
-      title: "Best Investment Strategies for 2024",
-      author: "John Doe",
-      authorImage: "https://randomuser.me/api/portraits/men/1.jpg",
-      replies: 24,
-      views: 156,
-      lastActivity: "2 hours ago",
-      tags: ["Investment", "Strategy"],
-      image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=800&auto=format&fit=crop&q=60",
-      content: "Exploring the most effective investment strategies for the current market conditions..."
-    },
-    
-    {
-      id: 6,
-      title: "Real Estate Investment Opportunities",
-      author: "Emma Thompson",
-      authorImage: "https://randomuser.me/api/portraits/women/3.jpg",
-      replies: 37,
-      views: 245,
-      lastActivity: "6 hours ago",
-      tags: ["Real Estate", "Investment"],
-      image: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800&auto=format&fit=crop&q=60",
-      content: "Exploring emerging real estate investment opportunities..."
-    }
-  ];
-
-  const events = [
-    {
-      id: 1,
-      title: "Investment Workshop 2024",
-      date: "March 15, 2024",
-      time: "10:00 AM",
-      location: "Virtual Event",
-      attendees: 156,
-      image: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&auto=format&fit=crop&q=60",
-      description: "Learn advanced investment strategies from industry experts"
-    },
-    {
-      id: 2,
-      title: "Trading Strategies Webinar",
-      date: "March 20, 2024",
-      time: "2:00 PM",
-      location: "Online",
-      attendees: 89,
-      image: "https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&auto=format&fit=crop&q=60",
-      description: "Master the art of trading with proven strategies"
-    },
-    {
-      id: 3,
-      title: "Investment Portfolio Review",
-      date: "March 25, 2024",
-      time: "11:00 AM",
-      location: "Virtual Meeting",
-      attendees: 45,
-      image: "https://images.unsplash.com/photo-1559523161-0fc0d8b38a7a?w=800&auto=format&fit=crop&q=60",
-      description: "Get expert feedback on your investment portfolio"
-    },
-  
-    {
-      id: 5,
-      title: "Real Estate Investment Summit",
-      date: "April 5, 2024",
-      time: "9:00 AM",
-      location: "Virtual Conference",
-      attendees: 200,
-      image: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800&auto=format&fit=crop&q=60",
-      description: "Connect with real estate investment professionals"
-    }
-  ];
-
-  const resources = [
-    {
-      id: 1,
-      title: "Investment Guide 2024",
-      type: "PDF",
-      downloads: 234,
-      size: "2.4 MB",
-      image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=800&auto=format&fit=crop&q=60",
-      description: "Comprehensive guide to investment strategies"
-    },
-    {
-      id: 2,
-      title: "Market Analysis Report",
-      type: "PDF",
-      downloads: 189,
-      size: "1.8 MB",
-      image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=800&auto=format&fit=crop&q=60",
-      description: "Detailed market analysis and trends"
-    },
-    {
-      id: 3,
-      title: "Trading Strategies Video",
-      type: "Video",
-      downloads: 156,
-      size: "45 MB",
-      image: "https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&auto=format&fit=crop&q=60",
-      description: "Video tutorial on advanced trading strategies"
-    },
-
-    {
-      id: 5,
-      title: "Real Estate Investment Guide",
-      type: "PDF",
-      downloads: 178,
-      size: "2.8 MB",
-      image: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800&auto=format&fit=crop&q=60",
-      description: "Essential guide to real estate investments"
-    }
-  ];
-
-  const allTags = [...new Set(discussions.flatMap(d => d.tags))];
-
-  const filteredDiscussions = discussions
-    .filter(d => !selectedTag || d.tags.includes(selectedTag))
-    .filter(d => d.title.toLowerCase().includes(searchQuery.toLowerCase()))
-    .sort((a, b) => {
-      if (sortBy === 'recent') {
-        return new Date(b.lastActivity) - new Date(a.lastActivity);
-      }
-      if (sortBy === 'popular') {
-        return b.views - a.views;
-      }
-      return b.replies - a.replies;
-    });
-
-  const renderContent = () => {
-    switch (activeTab) {
-      case 'discussions':
-        return (
-          <div>
-            <div className="flex flex-wrap gap-2 mb-6">
-              {allTags.map((tag) => (
-                <motion.button
-                  key={tag}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => setSelectedTag(selectedTag === tag ? null : tag)}
-                  className={`px-4 py-2 rounded-full text-sm ${
-                    selectedTag === tag
-                      ? 'bg-green-500 text-white'
-                      : 'bg-green-100 text-green-800 hover:bg-green-200'
-                  }`}
-                >
-                  {tag}
-                </motion.button>
-              ))}
-            </div>
-            <div className="flex justify-end mb-4">
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className="px-4 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
-              >
-                <option value="recent">Most Recent</option>
-                <option value="popular">Most Popular</option>
-                <option value="replies">Most Replies</option>
-              </select>
-            </div>
-            <motion.div
-              variants={containerVariants}
-              initial="hidden"
-              animate="visible"
-              className="space-y-6"
-            >
-              {filteredDiscussions.map((discussion) => (
-                <motion.div
-                  key={discussion.id}
-                  variants={itemVariants}
-                  whileHover={{ scale: 1.02 }}
-                  className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow"
-                >
-                  <div className="md:flex">
-                    <div className="md:w-1/3">
-                      <img
-                        src={discussion.image}
-                        alt={discussion.title}
-                        className="w-full h-48 object-cover"
-                      />
-                    </div>
-                    <div className="p-6 md:w-2/3">
-                      <div className="flex items-center mb-4">
-                        <img
-                          src={discussion.authorImage}
-                          alt={discussion.author}
-                          className="w-10 h-10 rounded-full mr-3"
-                        />
-                        <div>
-                          <h3 className="text-xl font-semibold text-gray-800">{discussion.title}</h3>
-                          <p className="text-gray-600">Posted by {discussion.author}</p>
-                        </div>
-                      </div>
-                      <p className="text-gray-600 mb-4">{discussion.content}</p>
-                      <div className="flex flex-wrap gap-2 mb-4">
-                        {discussion.tags.map((tag, index) => (
-                          <span
-                            key={index}
-                            className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                      <div className="flex items-center text-sm text-gray-500 space-x-4">
-                        <span>{discussion.replies} replies</span>
-                        <span>{discussion.views} views</span>
-                        <span>Last activity: {discussion.lastActivity}</span>
-                      </div>
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </motion.div>
-          </div>
-        );
-      case 'events':
-        return (
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-          >
-            {events.map((event) => (
-              <motion.div
-                key={event.id}
-                variants={itemVariants}
-                whileHover={{ y: -5 }}
-                className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-all"
-              >
-                <img
-                  src={event.image}
-                  alt={event.title}
-                  className="w-full h-48 object-cover"
-                />
-                <div className="p-6">
-                  <h3 className="text-xl font-semibold text-gray-800 mb-3">{event.title}</h3>
-                  <p className="text-gray-600 mb-4">{event.description}</p>
-                  <div className="space-y-2 text-gray-600">
-                    <p>📅 {event.date}</p>
-                    <p>⏰ {event.time}</p>
-                    <p>📍 {event.location}</p>
-                    <p>👥 {event.attendees} attendees</p>
-                  </div>
-                  <button className="mt-4 w-full bg-green-500 text-white py-2 rounded-md hover:bg-green-600 transition-colors">
-                    Register Now
-                  </button>
-                </div>
-              </motion.div>
-            ))}
-          </motion.div>
-        );
-      case 'resources':
-        return (
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-          >
-            {resources.map((resource) => (
-              <motion.div
-                key={resource.id}
-                variants={itemVariants}
-                whileHover={{ y: -5 }}
-                className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-all"
-              >
-                <img
-                  src={resource.image}
-                  alt={resource.title}
-                  className="w-full h-48 object-cover"
-                />
-                <div className="p-6">
-                  <h3 className="text-xl font-semibold text-gray-800 mb-2">{resource.title}</h3>
-                  <p className="text-gray-600 mb-4">{resource.description}</p>
-                  <div className="flex justify-between items-center text-gray-600 mb-4">
-                    <span>Type: {resource.type}</span>
-                    <span>{resource.downloads} downloads</span>
-                  </div>
-                  <div className="flex justify-between items-center text-sm text-gray-500 mb-4">
-                    <span>Size: {resource.size}</span>
-                  </div>
-                  <button className="w-full bg-green-500 text-white py-2 rounded-md hover:bg-green-600 transition-colors">
-                    Download
-                  </button>
-                </div>
-              </motion.div>
-            ))}
-          </motion.div>
-        );
-      default:
-        return null;
-    }
-  };
-
-  return (
-    <div className="bg-gray-50 min-h-screen flex flex-col">
-      <Navbar />
-      
-      <main className="flex-grow">
-        {/* Hero Section */}
-        <motion.section 
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="text-center py-16 px-4 bg-white"
-        >
-          <motion.h1 
-            initial={{ scale: 0.8 }}
-            animate={{ scale: 1 }}
-            transition={{ duration: 0.5 }}
-            className="text-4xl font-bold mb-6 text-gray-800"
-          >
-            Join Our Community
-          </motion.h1>
-          <motion.p 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.3 }}
-            className="text-xl text-gray-600 max-w-3xl mx-auto"
-          >
-            Connect with fellow investors, share insights, and learn from experts
-          </motion.p>
-        </motion.section>
-
-        {/* Search and Tabs */}
-        <section className="max-w-7xl mx-auto px-4 py-8">
-          <div className="flex flex-col md:flex-row justify-between items-center mb-8 space-y-4 md:space-y-0">
-            <div className="flex space-x-4">
-              {['discussions', 'events', 'resources'].map((tab) => (
-                <motion.button
-                  key={tab}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => setActiveTab(tab)}
-                  className={`px-6 py-2 rounded-full capitalize ${
-                    activeTab === tab
-                      ? 'bg-green-500 text-white'
-                      : 'bg-white text-gray-600 hover:bg-gray-100'
-                  }`}
-                >
-                  {tab}
-                </motion.button>
-              ))}
-            </div>
-            <div className="relative">
-              <input
-                type="text"
-                placeholder="Search..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 pr-4 py-2 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-              />
-              <i className="fas fa-search absolute left-3 top-3 text-gray-400"></i>
-            </div>
-          </div>
-
-          {/* Content */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeTab}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.3 }}
-            >
-              {renderContent()}
-            </motion.div>
-          </AnimatePresence>
-        </section>
-      </main>
-
-      <motion.footer
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="bg-green-600 text-white text-center py-4 mt-8 shadow-inner"
-      >
-        <p className="text-lg">&copy; INVESTLY. All rights reserved.</p>
-      </motion.footer>
-    </div>
-  );
+const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+const timeAgo = (iso) => {
+  if (!iso) return '';
+  const mins = Math.round((new Date(iso).getTime() - Date.now()) / 60000);
+  if (Math.abs(mins) < 60) return rtf.format(mins, 'minute');
+  const hours = Math.round(mins / 60);
+  if (Math.abs(hours) < 24) return rtf.format(hours, 'hour');
+  return rtf.format(Math.round(hours / 24), 'day');
 };
 
-export default Community; 
+const egp = (n, digits = 0) =>
+  new Intl.NumberFormat('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
+
+/* ---------------------------------------------------------------- Market */
+
+function MarketBoard() {
+  const { data, loading, error, reload } = useMarket();
+
+  if (error) {
+    return (
+      <div className="panel flex flex-col items-start gap-4 p-7 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-ink-soft">{error}</p>
+        <button onClick={reload} className="btn btn-ghost !py-2 text-sm">
+          <FiRefreshCw /> Try again
+        </button>
+      </div>
+    );
+  }
+
+  const skeleton = <span className="inline-block h-8 w-32 animate-pulse rounded-lg bg-paper-deep" />;
+
+  return (
+    <div className="grid gap-5 lg:grid-cols-2">
+      {/* Gold */}
+      <section className="panel relative overflow-hidden p-6 sm:p-8" aria-labelledby="gold-h">
+        <span className="absolute inset-x-0 top-0 h-1 bg-gold" />
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 id="gold-h" className="text-lg font-semibold">Gold, per gram</h2>
+          {data && <p className="num text-sm text-ink-soft">${egp(data.goldOunceUsd)} / oz</p>}
+        </div>
+        <dl className="mt-6 grid grid-cols-3 gap-4">
+          {(data?.gold || [{ karat: 24 }, { karat: 21 }, { karat: 18 }]).map((g) => (
+            <div key={g.karat}>
+              <dt className="text-sm text-ink-soft">{g.karat}k</dt>
+              <dd className="num display-condensed mt-1 whitespace-nowrap text-2xl sm:text-3xl">
+                {loading || !data ? skeleton : <><span className="text-base text-ink-soft">EGP </span>{egp(g.egp)}</>}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-6 text-xs leading-relaxed text-ink-soft">
+          Calculated from the global spot price. Jewellers in Egypt add a workmanship fee on top.
+          {data && <> Updated {timeAgo(data.goldUpdated)}.</>}
+        </p>
+      </section>
+
+      {/* Currency */}
+      <section className="panel relative overflow-hidden p-6 sm:p-8" aria-labelledby="fx-h">
+        <span className="absolute inset-x-0 top-0 h-1 bg-sea" />
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 id="fx-h" className="text-lg font-semibold">Egyptian pound</h2>
+          <button onClick={reload} className="flex items-center gap-1.5 text-sm text-ink-soft hover:text-ink" aria-label="Refresh prices">
+            <FiRefreshCw className={loading ? 'animate-spin' : ''} /> Refresh
+          </button>
+        </div>
+        <p className="mt-6 text-sm text-ink-soft">1 US dollar</p>
+        <p className="num display-condensed mt-1 text-4xl sm:text-5xl">
+          {loading || !data ? skeleton : <>EGP {egp(data.egpPerUsd, 2)}</>}
+        </p>
+        <dl className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          {data?.currencies
+            .filter((c) => c.code !== 'USD')
+            .map((c) => (
+              <div key={c.code} className="flex gap-1.5">
+                <dt className="font-semibold">{c.code}</dt>
+                <dd className="num text-ink-soft">{egp(c.egp, 2)}</dd>
+              </div>
+            ))}
+        </dl>
+        {data && <p className="mt-6 text-xs text-ink-soft">Mid-market rate, updated {timeAgo(data.fxUpdated)}.</p>}
+      </section>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ News */
+
+function NewsFeed() {
+  const [topic, setTopic] = useState('property');
+  const [query, setQuery] = useState('');
+  const [limit, setLimit] = useState(10);
+  const { items, loading, error, reload } = useNews(topic);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return q ? items.filter((i) => `${i.title} ${i.source}`.toLowerCase().includes(q)) : items;
+  }, [items, query]);
+
+  const current = topics.find((t) => t.key === topic);
+
+  return (
+    <section aria-labelledby="news-h">
+      <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h2 id="news-h" className="display text-3xl sm:text-4xl">Latest news</h2>
+          <p className="mt-3 max-w-lg text-ink-soft">Headlines from the past month on the three things Investly compares.</p>
+        </div>
+        <div className="relative md:w-72">
+          <FiSearch className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-soft" />
+          <input
+            type="search"
+            placeholder="Filter headlines"
+            aria-label="Filter headlines"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="field !rounded-full !bg-white pl-10"
+          />
+        </div>
+      </div>
+
+      <div role="tablist" aria-label="News topic" className="mt-8 flex flex-wrap gap-2">
+        {topics.map((t) => (
+          <button
+            key={t.key}
+            role="tab"
+            aria-selected={topic === t.key}
+            onClick={() => {
+              setTopic(t.key);
+              setLimit(10);
+            }}
+            className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+              topic === t.key ? t.active : 'bg-white text-ink ring-1 ring-line hover:ring-ink-soft'
+            }`}
+          >
+            {topic !== t.key && <span className={`h-2 w-2 rounded-full ${t.dot}`} />}
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="panel mt-6 overflow-hidden">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={topic}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+          >
+            {loading && (
+              <ul className="divide-y divide-line" aria-busy="true">
+                {Array.from({ length: 6 }, (_, i) => (
+                  <li key={i} className="space-y-2 px-6 py-5">
+                    <span className="block h-3 w-40 animate-pulse rounded bg-paper-deep" />
+                    <span className="block h-5 w-4/5 animate-pulse rounded bg-paper-deep" />
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {!loading && error && (
+              <div className="flex flex-col items-start gap-4 p-7">
+                <p className="text-ink-soft">{error}</p>
+                <button onClick={reload} className="btn btn-ghost !py-2 text-sm">
+                  <FiRefreshCw /> Try again
+                </button>
+              </div>
+            )}
+
+            {!loading && !error && filtered.length === 0 && (
+              <p className="p-7 text-ink-soft">
+                {query ? `No ${current.label.toLowerCase()} headlines mention “${query}”. Try another word.` : 'No headlines yet for this topic. Check back later.'}
+              </p>
+            )}
+
+            {!loading && !error && filtered.length > 0 && (
+              <ul className="divide-y divide-line">
+                {filtered.slice(0, limit).map((item) => (
+                  <li key={item.link}>
+                    <a
+                      href={item.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex items-start gap-4 px-6 py-5 transition-colors hover:bg-paper/70"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="flex flex-wrap items-center gap-x-2 text-sm text-ink-soft">
+                          <span className={`h-1.5 w-1.5 rounded-full ${current.dot}`} />
+                          <span className="font-medium text-ink">{item.source}</span>
+                          <span>{timeAgo(item.publishedAt)}</span>
+                        </p>
+                        <p className="mt-1.5 text-lg font-medium leading-snug group-hover:underline group-hover:decoration-line group-hover:underline-offset-4">
+                          {item.title}
+                        </p>
+                      </div>
+                      <FiArrowUpRight className="mt-1 shrink-0 text-xl text-ink-soft transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden="true" />
+                      <span className="sr-only">(opens in a new tab)</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </motion.div>
+        </AnimatePresence>
+        {!loading && !error && filtered.length > limit && (
+          <div className="border-t border-line px-6 py-4">
+            <button onClick={() => setLimit((l) => l + 10)} className="text-sm font-semibold text-brand-deep hover:underline">
+              Show more headlines
+            </button>
+          </div>
+        )}
+      </div>
+      <p className="mt-3 text-xs text-ink-soft">Headlines via Google News. Articles open on the publisher’s site.</p>
+    </section>
+  );
+}
+
+/* -------------------------------------------------------- Neighbourhoods */
+
+function NeighbourhoodRatings() {
+  const [category, setCategory] = useState('overall');
+  const [showAll, setShowAll] = useState(false);
+
+  const ranked = useMemo(
+    () =>
+      [...neighbourhoods]
+        .sort((a, b) => b[category] - a[category] || b.overall - a.overall)
+        .map((n) => ({ ...n, price: findDistrict(n.name)?.price })),
+    [category]
+  );
+  const shown = showAll ? ranked : ranked.slice(0, 10);
+  const label = ratingCategories.find((c) => c.key === category).label;
+
+  return (
+    <section aria-labelledby="hood-h">
+      <h2 id="hood-h" className="display text-3xl sm:text-4xl">Neighbourhoods, rated by residents</h2>
+      <p className="mt-3 max-w-xl text-ink-soft">
+        Scores out of 10 from residents’ reviews on Aqarmap, next to each area’s average asking price.
+        Pick what matters to you.
+      </p>
+
+      <div className="mt-8 flex flex-wrap gap-2" role="radiogroup" aria-label="Rank neighbourhoods by">
+        {ratingCategories.map((c) => (
+          <button
+            key={c.key}
+            role="radio"
+            aria-checked={category === c.key}
+            onClick={() => setCategory(c.key)}
+            className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+              category === c.key ? 'bg-ink text-paper' : 'bg-white text-ink ring-1 ring-line hover:ring-ink-soft'
+            }`}
+          >
+            {c.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="panel mt-6 overflow-hidden">
+        <div className="hidden grid-cols-[2.5rem_1fr_1.4fr_8rem] gap-4 border-b border-line px-6 py-3 text-xs font-semibold text-ink-soft sm:grid">
+          <span>Rank</span>
+          <span>Neighbourhood</span>
+          <span>{label}</span>
+          <span className="text-right">Avg. EGP / m²</span>
+        </div>
+        <motion.ol layout className="divide-y divide-line">
+          {shown.map((n, i) => (
+            <motion.li
+              layout="position"
+              key={n.name}
+              transition={{ type: 'spring', stiffness: 500, damping: 40 }}
+              className="grid grid-cols-[2rem_1fr_auto] items-center gap-x-4 gap-y-2 px-6 py-3.5 sm:grid-cols-[2.5rem_1fr_1.4fr_8rem]"
+            >
+              <span className="num text-sm text-ink-soft">{i + 1}</span>
+              <span className="font-medium">{n.name}</span>
+              <span className="col-span-2 col-start-2 flex items-center gap-3 sm:col-span-1 sm:col-start-auto">
+                <span className="h-2 flex-1 overflow-hidden rounded-full bg-paper-deep">
+                  <motion.span
+                    className="block h-full rounded-full bg-brand"
+                    initial={false}
+                    animate={{ width: `${n[category] * 10}%` }}
+                    transition={{ duration: 0.4, ease: 'easeOut' }}
+                  />
+                </span>
+                <span className="num w-8 text-right text-sm font-semibold">{n[category]}</span>
+              </span>
+              <span className="num col-start-3 row-start-1 text-right text-sm text-ink-soft sm:col-start-auto sm:row-start-auto">
+                {n.price ? formatEGP(n.price) : '—'}
+              </span>
+            </motion.li>
+          ))}
+        </motion.ol>
+        <div className="border-t border-line px-6 py-4">
+          <button onClick={() => setShowAll((s) => !s)} className="text-sm font-semibold text-brand-deep hover:underline">
+            {showAll ? 'Show top 10 only' : `Show all ${ranked.length} neighbourhoods`}
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ Page */
+
+const Community = () => (
+  <div className="flex min-h-screen flex-col bg-paper">
+    <Navbar />
+
+    <main className="flex-grow">
+      <section className="mx-auto max-w-7xl px-5 pb-10 pt-14 sm:px-8 lg:pt-20">
+        <h1 className="display max-w-4xl text-5xl sm:text-6xl">What Alexandria investors are watching</h1>
+        <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft">
+          Today’s gold and currency prices, the latest property news, and how residents rate each
+          neighbourhood.
+        </p>
+      </section>
+
+      <div className="mx-auto max-w-7xl space-y-20 px-5 pb-24 sm:px-8">
+        <MarketBoard />
+        <NewsFeed />
+        <NeighbourhoodRatings />
+      </div>
+    </main>
+
+    <Footer />
+  </div>
+);
+
+export default Community;
