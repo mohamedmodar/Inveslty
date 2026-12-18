@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useUser } from '../context/UserContext';
 import { API_BASE_URL } from '../config';
-import logoImage from '../assets/logo.png'
+import AuthLayout from './AuthLayout';
 
 const SignInPage = () => {
   const [formData, setFormData] = useState({
@@ -43,7 +43,7 @@ const SignInPage = () => {
       if (response.ok) {
         // Store user data in context
         login(data);
-        
+
         // Check if there's a redirect path stored
         const redirectPath = localStorage.getItem('redirectAfterLogin');
         if (redirectPath) {
@@ -67,93 +67,64 @@ const SignInPage = () => {
   };
 
   return (
-    <div className="bg-gray-100 min-h-screen flex items-center justify-center">
-      {/* Navbar */}
-      <nav className="bg-green-500 shadow-md py-2 px-4 w-full flex items-center justify-between absolute top-0">
-        <div className="logo flex items-center">
-          <a href="/">
-            <img src={logoImage} alt="Project Logo" className="h-20 mr-2" />
-          </a>
+    <AuthLayout
+      title="Sign in"
+      intro="Sign in to get investment advice and estimate apartment prices."
+      aside={{
+        title: 'Welcome back.',
+        body: 'Your advice is built on district prices from Abu Talat to El Mamoura.',
+      }}
+    >
+      {error && (
+        <div className="alert alert-error mb-5" role="alert">
+          {error}
         </div>
-        <div className="nav-links flex gap-4">
-          <a
-            href="/"
-            className="text-white font-bold text-base px-3 py-2 rounded-md hover:bg-green-700 transition-colors"
-          >
-            Home
-          </a>
-          <a
-            href="/about-us"
-            className="text-white font-bold text-base px-3 py-2 rounded-md hover:bg-green-700 transition-colors"
-          >
-            More About Us
-          </a>
-          <a
-            href="/community"
-            className="text-white font-bold text-base px-3 py-2 rounded-md hover:bg-green-700 transition-colors"
-          >
-            Community
-          </a>
-          {/* <a
-            href="/signin.html"
-            className="text-white font-bold text-base px-3 py-2 rounded-md hover:bg-green-700 transition-colors"
-          >
-            Sign In
-          </a> */}
-        </div>
-      </nav>
-
-      <div className="container bg-white rounded-lg shadow-md w-full max-w-md p-6">
-        <header className="text-2xl font-semibold text-center mb-6">Login</header>
-        {error && (
-          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
-            <span className="block sm:inline">{error}</span>
-          </div>
-        )}
-        <form onSubmit={handleSubmit} className="space-y-4">
+      )}
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <div>
+          <label htmlFor="email" className="field-label">Email</label>
           <input
             type="email"
+            id="email"
             name="email"
             value={formData.email}
             onChange={handleChange}
-            placeholder="Enter your email"
-            className="shadow appearance-none border rounded w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+            placeholder="you@example.com"
+            autoComplete="email"
+            className="field"
             required
           />
+        </div>
+        <div>
+          <div className="flex items-baseline justify-between">
+            <label htmlFor="password" className="field-label">Password</label>
+            <a href="#" className="text-sm font-medium text-brand-deep hover:underline">
+              Forgot password?
+            </a>
+          </div>
           <input
             type="password"
+            id="password"
             name="password"
             value={formData.password}
             onChange={handleChange}
-            placeholder="Enter your password"
-            className="shadow appearance-none border rounded w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+            placeholder="Your password"
+            autoComplete="current-password"
+            className="field"
             required
           />
-          <a href="#" className="text-sm text-green-600 hover:underline">
-            Forgot password?
-          </a>
-          <button
-            type="submit"
-            className="button bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline w-full disabled:opacity-50"
-            disabled={loading}
-          >
-            {loading ? 'Logging in...' : 'Login'}
-          </button>
-        </form>
-        <div className="signup text-center mt-4">
-          <span className="text-gray-700">
-            Don't have an account?
-            <a href="/signup" className="text-green-600 hover:underline">
-              Signup
-            </a>
-          </span>
         </div>
-      </div>
-
-      <footer className="bg-green-500 text-white text-center py-3 fixed bottom-0 w-full">
-        <p>&copy; INVESTLY. All rights reserved.</p>
-      </footer>
-    </div>
+        <button type="submit" className="btn btn-primary w-full" disabled={loading}>
+          {loading ? 'Signing in…' : 'Sign in'}
+        </button>
+      </form>
+      <p className="mt-6 text-center text-sm text-ink-soft">
+        New to Investly?{' '}
+        <Link to="/signup" className="font-semibold text-brand-deep hover:underline">
+          Create an account
+        </Link>
+      </p>
+    </AuthLayout>
   );
 };
 

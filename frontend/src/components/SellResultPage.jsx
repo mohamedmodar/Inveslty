@@ -1,6 +1,9 @@
 import React from 'react';
 import { useLocation, Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import Navbar from './Navbar';
+import Footer from './Footer';
+import SkylineMark from './SkylineMark';
 
 const ResultPage = () => {
   const location = useLocation();
@@ -16,50 +19,60 @@ const ResultPage = () => {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-gray-50">
+    <div className="flex min-h-screen flex-col bg-paper">
       <Navbar />
 
-      <main className="flex-grow flex items-center justify-center p-4">
-        <div className="w-full max-w-2xl bg-white rounded-xl shadow-2xl text-center p-8 md:p-12 transform hover:scale-105 transition-transform duration-300">
+      <main className="flex flex-grow items-center justify-center px-5 py-14 sm:px-8">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="w-full max-w-3xl overflow-hidden rounded-[28px] bg-white ring-1 ring-line"
+        >
           {error ? (
-            <>
-              <h1 className="text-3xl md:text-4xl font-bold text-red-600 mb-4">
-                Estimation Failed
-              </h1>
-              <p className="text-lg text-gray-600 mb-8">
-                We couldn't estimate the price. Please try again.
+            <div className="p-8 sm:p-12">
+              <h1 className="display text-3xl sm:text-4xl">We couldn’t estimate this apartment</h1>
+              <p className="mt-4 text-lg text-ink-soft">
+                Check the details you entered and try again.
               </p>
-              <p className="text-md text-gray-500 bg-red-50 p-4 rounded-lg">
+              <p className="alert alert-error mt-6">
                 <strong>Error:</strong> {error}
               </p>
-            </>
+            </div>
           ) : (
             <>
-              <h1 className="text-2xl md:text-3xl font-light text-gray-700 mb-2">
-                Estimated Apartment Price:
-              </h1>
-              <p className="text-5xl md:text-7xl font-bold text-green-600 mb-8 animate-pulse">
-                {formatPrice(prediction)}
-              </p>
-              <p className="text-md text-gray-500">
-                This is an estimate based on the provided details and current market data. Actual prices may vary.
-              </p>
+              <div className="p-8 sm:p-12">
+                <p className="text-lg text-ink-soft">Estimated price</p>
+                <motion.p
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  className="display num mt-3 origin-left break-words text-[2.6rem] text-brand-deep sm:text-6xl md:text-7xl"
+                >
+                  {formatPrice(prediction)}
+                </motion.p>
+                <p className="mt-6 max-w-lg text-ink-soft">
+                  This estimate is based on the details you entered and current market data. Actual
+                  sale prices may vary.
+                </p>
+              </div>
+              <SkylineMark className="h-20 w-full text-brand/15" />
             </>
           )}
-          <Link
-            to="/sell"
-            className="mt-10 inline-block bg-green-500 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-lg text-lg transition-colors"
-          >
-            Go Back
-          </Link>
-        </div>
+          <div className="flex flex-wrap gap-3 border-t border-line bg-paper/60 px-8 py-6 sm:px-12">
+            <Link to="/sell" className="btn btn-primary">
+              {error ? 'Try again' : 'Estimate another apartment'}
+            </Link>
+            <Link to="/" className="btn btn-ghost">
+              Back to home
+            </Link>
+          </div>
+        </motion.div>
       </main>
 
-      <footer className="bg-green-500 text-white text-center py-3">
-        <p>&copy; INVESTLY. All rights reserved.</p>
-      </footer>
+      <Footer />
     </div>
   );
 };
 
-export default ResultPage; 
+export default ResultPage;

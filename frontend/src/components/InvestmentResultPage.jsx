@@ -1,6 +1,50 @@
 import React from 'react';
 import { useLocation, Link } from 'react-router-dom';
+import { FaBuilding, FaCoins, FaDollarSign } from 'react-icons/fa';
 import Navbar from './Navbar';
+import Footer from './Footer';
+
+const tones = {
+    property: { rail: 'bg-brand', tint: 'bg-brand-tint', text: 'text-brand-deep', Icon: FaBuilding, label: 'Property' },
+    gold: { rail: 'bg-gold', tint: 'bg-gold-tint', text: 'text-[#8a6a14]', Icon: FaCoins, label: 'Gold' },
+    usd: { rail: 'bg-sea', tint: 'bg-sea-tint', text: 'text-sea', Icon: FaDollarSign, label: 'US dollars' },
+};
+
+const Fact = ({ label, children }) => (
+    <div className="flex flex-col gap-0.5 border-b border-line py-2.5 last:border-0">
+        <dt className="text-xs font-medium text-ink-soft">{label}</dt>
+        <dd className="font-medium">{children}</dd>
+    </div>
+);
+
+const OptionCard = ({ tone, title, children, pros, cons, renderFeatures }) => {
+    const t = tones[tone];
+    return (
+        <article className="panel relative flex flex-col overflow-hidden">
+            <span className={`absolute inset-x-0 top-0 h-1 ${t.rail}`} />
+            <div className="flex items-center gap-3 px-6 pt-7">
+                <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${t.tint} ${t.text}`}>
+                    <t.Icon />
+                </span>
+                <div>
+                    {tone === 'property' && <p className="text-xs font-medium text-ink-soft">{t.label}</p>}
+                    <h2 className="display-condensed text-2xl">{title}</h2>
+                </div>
+            </div>
+            <dl className="px-6 pt-4">{children}</dl>
+            <div className="mt-auto grid gap-5 px-6 pb-7 pt-5">
+                <div>
+                    <h3 className="mb-2 text-sm font-semibold text-brand-deep">Pros</h3>
+                    {renderFeatures(pros, 'text-ink')}
+                </div>
+                <div>
+                    <h3 className="mb-2 text-sm font-semibold text-danger">Cons</h3>
+                    {renderFeatures(cons, 'text-ink')}
+                </div>
+            </div>
+        </article>
+    );
+};
 
 const InvestmentResultPage = () => {
     const location = useLocation();
@@ -8,16 +52,18 @@ const InvestmentResultPage = () => {
 
     if (!advice) {
         return (
-            <div className="bg-gray-100 min-h-screen">
+            <div className="flex min-h-screen flex-col bg-paper">
                 <Navbar />
-                <main className="max-w-4xl mx-auto py-8 px-4 text-center">
-                    <h1 className="text-2xl font-semibold text-red-600">No Investment Advice Found</h1>
-                    <p className="mt-4">
-                        Please go back to the
-                        <Link to="/investment" className="text-green-600 hover:underline"> questionnaire </Link>
-                        and submit your profile to get advice.
+                <main className="mx-auto flex max-w-xl flex-grow flex-col items-start justify-center px-5 py-20">
+                    <h1 className="display text-3xl sm:text-4xl">There’s no advice to show yet</h1>
+                    <p className="mt-4 text-lg text-ink-soft">
+                        Answer the questionnaire and your recommendation will appear here.
                     </p>
+                    <Link to="/investment" className="btn btn-primary mt-8">
+                        Go to the questionnaire
+                    </Link>
                 </main>
+                <Footer />
             </div>
         );
     }
@@ -27,9 +73,10 @@ const InvestmentResultPage = () => {
         if (!itemsString) return null;
         const items = itemsString.split(',').map(item => item.trim());
         return (
-            <ul className="list-disc list-inside space-y-1">
+            <ul className="space-y-1.5 text-sm leading-relaxed">
                 {items.map((item, index) => (
-                    <li key={index} className={colorClass}>
+                    <li key={index} className={`flex gap-2 ${colorClass}`}>
+                        <span className="mt-[0.5rem] h-1 w-1 shrink-0 rounded-full bg-current opacity-60" />
                         {item}
                     </li>
                 ))}
@@ -44,91 +91,68 @@ const InvestmentResultPage = () => {
     const bestOption = advice?.bestOption;
 
     return (
-        <div className="bg-gray-50 min-h-screen">
+        <div className="flex min-h-screen flex-col bg-paper">
             <Navbar />
-            <main className="max-w-6xl mx-auto py-10 px-6">
-                <h1 className="text-4xl font-bold text-gray-800 text-center mb-10">Your Investment Recommendation</h1>
+            <main className="mx-auto w-full max-w-7xl flex-grow px-5 py-12 sm:px-8 lg:py-16">
+                <h1 className="display max-w-3xl text-4xl sm:text-5xl">Your investment recommendation</h1>
 
-           
-
-                {/* Main Grid for Investment Options */}
-                <div className="grid lg:grid-cols-3 gap-8">
-                    {/* Real Estate Section */}
-                    {realEstate?.map((area, index) => (
-                         <div key={index} className="bg-white rounded-lg shadow-md p-6 flex flex-col">
-                            <h2 className="text-2xl font-semibold text-green-600 mb-4">{area.area}</h2>
-                            <div className="space-y-3 flex-grow">
-                                <p><strong>Apartment Size:</strong> {area.apartment_size}</p>
-                                <p><strong>Neighborhoods:</strong> {area.neighbourhoods}</p>
-                                <p><strong>Potential Earnings:</strong> {area.potential_earnings}</p>
-                                <div className="mt-4">
-                                    <h4 className="font-semibold mb-2 text-green-700">Pros:</h4>
-                                    {renderFeatures(area.pros, 'text-green-700')}
-                                </div>
-                                <div className="mt-4">
-                                    <h4 className="font-semibold mb-2 text-red-700">Cons:</h4>
-                                    {renderFeatures(area.cons, 'text-red-700')}
-                                </div>
+                {/* Final Decision / Best Option Section */}
+                {bestOption && (
+                    <section className="relative mt-10 overflow-hidden rounded-[28px] bg-ink p-7 text-paper sm:p-10">
+                        <p className="text-sm font-medium text-paper/60">Your best option</p>
+                        <p className="display mt-3 max-w-4xl text-2xl leading-snug sm:text-3xl">
+                            {bestOption.recommendation}
+                        </p>
+                        <div className="mt-8 grid gap-8 border-t border-white/15 pt-8 md:grid-cols-2">
+                            <div>
+                                <h2 className="text-sm font-semibold text-paper/60">How the options compare</h2>
+                                <p className="mt-2 leading-relaxed text-paper/85">{bestOption.comparison}</p>
+                            </div>
+                            <div>
+                                <h2 className="text-sm font-semibold text-paper/60">Suggested diversified plan</h2>
+                                <p className="mt-2 leading-relaxed text-paper/85">{bestOption.diversified_plan}</p>
                             </div>
                         </div>
+                    </section>
+                )}
+
+                <h2 className="mt-14 text-xl font-semibold">Every option we compared</h2>
+                <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    {/* Real Estate Section */}
+                    {realEstate?.map((area, index) => (
+                        <OptionCard key={index} tone="property" title={area.area} pros={area.pros} cons={area.cons} renderFeatures={renderFeatures}>
+                            <Fact label="Apartment size">{area.apartment_size}</Fact>
+                            <Fact label="Neighbourhoods">{area.neighbourhoods}</Fact>
+                            <Fact label="Potential earnings">{area.potential_earnings}</Fact>
+                        </OptionCard>
                     ))}
 
                     {/* Gold Section */}
                     {gold && (
-                        <div className="bg-white rounded-lg shadow-md p-6 flex flex-col">
-                            <h2 className="text-2xl font-semibold text-yellow-500 mb-4">Gold</h2>
-                            <div className="space-y-3 flex-grow">
-                                <p><strong>Return Range:</strong> {gold.return_range}</p>
-                                <p><strong>Potential Earnings:</strong> {gold.potential_earnings}</p>
-                                <p><strong>Liquidity:</strong> <span className="font-semibold">{gold.liquidity}</span></p>
-                                <p><strong>Risk Level:</strong> {gold.risk_level}</p>
-                                <div className="mt-4">
-                                    <h4 className="font-semibold mb-2 text-green-700">Pros:</h4>
-                                    {renderFeatures(gold.pros, 'text-green-700')}
-                                </div>
-                                <div className="mt-4">
-                                    <h4 className="font-semibold mb-2 text-red-700">Cons:</h4>
-                                    {renderFeatures(gold.cons, 'text-red-700')}
-                                </div>
-                            </div>
-                        </div>
+                        <OptionCard tone="gold" title="Gold" pros={gold.pros} cons={gold.cons} renderFeatures={renderFeatures}>
+                            <Fact label="Return range">{gold.return_range}</Fact>
+                            <Fact label="Potential earnings">{gold.potential_earnings}</Fact>
+                            <Fact label="Liquidity">{gold.liquidity}</Fact>
+                            <Fact label="Risk level">{gold.risk_level}</Fact>
+                        </OptionCard>
                     )}
-                    
+
                     {/* USD Section */}
                     {usd && (
-                        <div className="bg-white rounded-lg shadow-md p-6 flex flex-col">
-                            <h2 className="text-2xl font-semibold text-blue-500 mb-4">USD</h2>
-                            <div className="space-y-3 flex-grow">
-                                <p><strong>Return Range:</strong> {usd.return_range}</p>
-                                <p><strong>Potential Earnings:</strong> {usd.potential_earnings}</p>
-                                <p><strong>Liquidity:</strong> <span className="font-semibold">{usd.liquidity}</span></p>
-                                <p><strong>Risk Level:</strong> {usd.risk_level}</p>
-                                <div className="mt-4">
-                                    <h4 className="font-semibold mb-2 text-green-700">Pros:</h4>
-                                    {renderFeatures(usd.pros, 'text-green-700')}
-                                </div>
-                                <div className="mt-4">
-                                    <h4 className="font-semibold mb-2 text-red-700">Cons:</h4>
-                                    {renderFeatures(usd.cons, 'text-red-700')}
-                                </div>
-                            </div>
-                        </div>
+                        <OptionCard tone="usd" title="USD" pros={usd.pros} cons={usd.cons} renderFeatures={renderFeatures}>
+                            <Fact label="Return range">{usd.return_range}</Fact>
+                            <Fact label="Potential earnings">{usd.potential_earnings}</Fact>
+                            <Fact label="Liquidity">{usd.liquidity}</Fact>
+                            <Fact label="Risk level">{usd.risk_level}</Fact>
+                        </OptionCard>
                     )}
                 </div>
-                <br />
-                     {/* Final Decision / Best Option Section */}
-                     {bestOption && (
-                    <div className="bg-white rounded-xl shadow-lg p-8 mb-12 border-l-4 border-green-500">
-                        <h2 className="text-3xl font-bold text-green-600 mb-4">Your Best Option</h2>
-                        <div className="space-y-4 text-gray-700">
-                            <p><strong>Comparison of Options:</strong> {bestOption.comparison}</p>
-                            <p><strong>Recommendation:</strong> <span className="font-semibold">{bestOption.recommendation}</span></p>
-                    
-                            <p><strong>Suggested Diversified Plan:</strong> {bestOption.diversified_plan}</p>
-                        </div>
-                    </div>
-                )}
+
+                <Link to="/investment" className="btn btn-ghost mt-12">
+                    Change my answers
+                </Link>
             </main>
+            <Footer />
         </div>
     );
 };

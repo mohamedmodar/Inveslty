@@ -1,124 +1,375 @@
 @import "tailwindcss";
 
-.chat-icon {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    background-color: #4CAF50; /* Green */
-    border-radius: 50%;
-    padding: 15px;
+/* ------------------------------------------------------------------
+   Investly design tokens
+   Palette is drawn from the logo green and the Alexandrian coast:
+   ink = harbour water at dusk, paper = seafoam limestone,
+   and one colour per asset (property / gold / dollars).
+------------------------------------------------------------------- */
+@theme {
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #0d2b33;
+  --color-ink-soft: #3d5a61;
+  --color-paper: #eef3f0;
+  --color-paper-deep: #e2eae6;
+  --color-line: #cbd8d3;
+  --color-brand: #24923a;
+  --color-brand-deep: #1a6e2b;
+  --color-brand-tint: #d9eedc;
+  --color-sea: #2e7c84;
+  --color-sea-tint: #d6e9ea;
+  --color-gold: #c89b2c;
+  --color-gold-tint: #f3e8c9;
+  --color-danger: #b4372e;
+  --color-danger-tint: #f6dedb;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background: var(--color-paper);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-brand);
+    color: white;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ---------- Reusable pieces ---------- */
+@layer components {
+  /* Expanded display face: the type itself is the headline device */
+  .display {
+    font-stretch: 125%;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 0.98;
+  }
+  .display-condensed {
+    font-stretch: 72%;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    padding: 0.8rem 1.6rem;
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 1;
+    transition: background-color 0.2s, color 0.2s, transform 0.2s, box-shadow 0.2s;
     cursor: pointer;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-    z-index: 1000;
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--color-brand);
+    color: white;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 6px 18px -8px rgba(36, 146, 58, 0.7);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-brand-deep);
+  }
+  .btn-ink {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .btn-ink:hover:not(:disabled) {
+    background: #164450;
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--color-ink);
+    box-shadow: inset 0 0 0 1.5px var(--color-ink);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .panel {
+    background: white;
+    border: 1px solid var(--color-line);
+    border-radius: 20px;
+  }
+
+  .field-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    margin-bottom: 0.4rem;
+  }
+  .field {
+    width: 100%;
+    border-radius: 12px;
+    border: 1.5px solid var(--color-line);
+    background: var(--color-paper);
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+    color: var(--color-ink);
+    transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+  }
+  .field::placeholder {
+    color: #7f9599;
+  }
+  .field:hover {
+    border-color: #a9bdb7;
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--color-brand);
+    background: white;
+    box-shadow: 0 0 0 4px rgba(36, 146, 58, 0.15);
+  }
+  select.field {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%230d2b33' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    padding-right: 2.5rem;
+  }
+
+  .alert {
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    font-size: 0.95rem;
+  }
+  .alert-error {
+    background: var(--color-danger-tint);
+    color: var(--color-danger);
+    border: 1px solid #e8b9b4;
+  }
+  .alert-success {
+    background: var(--color-brand-tint);
+    color: var(--color-brand-deep);
+    border: 1px solid #b4dcbb;
+  }
+
+  /* Thin wave rule echoing the Corniche shoreline */
+  .shoreline {
+    height: 14px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='14' viewBox='0 0 60 14'%3E%3Cpath d='M0 7 Q15 0 30 7 T60 7' fill='none' stroke='%232e7c84' stroke-width='1.5'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    opacity: 0.55;
+  }
+}
+
+/* ---------- Chatbot (class names kept from the original component) ---------- */
+.chat-icon {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 58px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-brand);
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 10px 30px -10px rgba(13, 43, 51, 0.6);
+  z-index: 1000;
+  transition: transform 0.2s, background-color 0.2s;
+  border: none;
+}
+.chat-icon:hover {
+  transform: scale(1.06);
+  background: var(--color-brand-deep);
 }
 
 .chat-window {
-    position: fixed;
-    bottom: 90px;
-    right: 20px;
-    width: 350px;
-    height: 500px;
-    background-color: white;
-    border: 1px solid #ccc;
-    border-radius: 10px;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-    display: flex;
-    flex-direction: column;
-    z-index: 1000;
+  position: fixed;
+  bottom: 90px;
+  right: 20px;
+  width: min(370px, calc(100vw - 40px));
+  height: min(520px, calc(100vh - 120px));
+  background: white;
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
+  box-shadow: 0 30px 60px -20px rgba(13, 43, 51, 0.45);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 1000;
+  transform-origin: bottom right;
+  animation: chat-open 0.22s ease-out;
+}
+@keyframes chat-open {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
 }
 
 .chat-header {
-    padding: 10px;
-    background-color: #f1f1f1;
-    border-bottom: 1px solid #ccc;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-top-left-radius: 10px;
-    border-top-right-radius: 10px;
+  padding: 14px 18px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
-
 .chat-header h2 {
-    margin: 0;
-    font-size: 1.2em;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.chat-header button {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--color-paper);
+  font-size: 0.85rem;
+  transition: background-color 0.15s;
+}
+.chat-header button:hover {
+  background: rgba(255, 255, 255, 0.15);
 }
 
 .chat-messages {
-    flex-grow: 1;
-    padding: 10px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
+  flex-grow: 1;
+  padding: 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-paper);
 }
 
 .message {
-    margin-bottom: 10px;
-    padding: 8px 12px;
-    border-radius: 18px;
-    max-width: 70%;
+  margin-bottom: 10px;
+  padding: 9px 14px;
+  border-radius: 16px;
+  max-width: 82%;
+  font-size: 0.93rem;
+  line-height: 1.5;
 }
-
+.message p + p,
+.message ul,
+.message ol {
+  margin-top: 0.4em;
+}
+.message ul {
+  list-style: disc;
+  padding-left: 1.1em;
+}
+.message ol {
+  list-style: decimal;
+  padding-left: 1.1em;
+}
 .message.user {
-    background-color: #dcf8c6;
-    align-self: flex-end;
+  background: var(--color-brand);
+  color: white;
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
 }
-
 .message.bot {
-    background-color: #f1f1f1;
-    align-self: flex-start;
+  background: white;
+  border: 1px solid var(--color-line);
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
 }
 
 .chat-input {
-    display: flex;
-    padding: 10px;
-    border-top: 1px solid #ccc;
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid var(--color-line);
+  background: white;
 }
-
 .chat-input input {
-    flex-grow: 1;
-    border: 1px solid #ccc;
-    border-radius: 20px;
-    padding: 10px;
-    margin-right: 10px;
+  flex-grow: 1;
+  border: 1.5px solid var(--color-line);
+  border-radius: 999px;
+  padding: 10px 14px;
+  font-size: 0.93rem;
+  background: var(--color-paper);
 }
-
+.chat-input input:focus {
+  outline: none;
+  border-color: var(--color-brand);
+  background: white;
+}
 .chat-input button {
-    background-color: #4CAF50;
-    color: white;
-    border: none;
-    padding: 10px 20px;
-    border-radius: 20px;
-    cursor: pointer;
+  background: var(--color-ink);
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: background-color 0.15s;
+}
+.chat-input button:hover {
+  background: var(--color-brand);
 }
 
 .typing-indicator {
-    display: flex;
-    align-items: center;
-    padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  padding: 4px 2px;
 }
-
 .typing-indicator span {
-    height: 8px;
-    width: 8px;
-    background-color: #9E9E9E;
-    border-radius: 50%;
-    display: inline-block;
-    margin: 0 2px;
-    animation: bounce 1.4s infinite ease-in-out both;
+  height: 7px;
+  width: 7px;
+  background-color: var(--color-sea);
+  border-radius: 50%;
+  display: inline-block;
+  margin: 0 2px;
+  animation: bounce 1.4s infinite ease-in-out both;
 }
-
 .typing-indicator span:nth-of-type(1) {
-    animation-delay: -0.32s;
+  animation-delay: -0.32s;
 }
-
 .typing-indicator span:nth-of-type(2) {
-    animation-delay: -0.16s;
+  animation-delay: -0.16s;
+}
+@keyframes bounce {
+  0%,
+  80%,
+  100% {
+    transform: scale(0);
+  }
+  40% {
+    transform: scale(1);
+  }
 }
 
-@keyframes bounce {
-    0%, 80%, 100% {
-        transform: scale(0);
-    } 40% {
-        transform: scale(1.0);
-    }
+/* Feather the edges of the hero model so it floats on the page */
+.coast-mask {
+  -webkit-mask-image: radial-gradient(ellipse 54% 54% at 50% 48%, #000 70%, transparent 100%);
+  mask-image: radial-gradient(ellipse 54% 54% at 50% 48%, #000 70%, transparent 100%);
 }

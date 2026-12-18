@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import logoImage from '../assets/logo.png'
+import { Link } from 'react-router-dom';
 import { API_BASE_URL } from '../config'
+import AuthLayout from './AuthLayout';
 
 const SignUpPage = () => {
   const [formData, setFormData] = useState({
@@ -68,96 +69,59 @@ const SignUpPage = () => {
   };
 
   return (
-    <div className="bg-gray-100 min-h-screen flex items-center justify-center">
-      {/* Navbar */}
-      <nav className="bg-green-500 shadow-md py-2 px-4 w-full flex items-center justify-between absolute top-0">
-        <div className="logo flex items-center">
-          <a href="/">
-            <img src={logoImage} alt="Project Logo" className="h-20 mr-2" />
-          </a>
+    <AuthLayout
+      title="Create your account"
+      intro="It takes a minute. You can then get advice and price estimates."
+      aside={{
+        title: 'Property, gold or dollars?',
+        body: 'Tell us about your money once, and compare all three against your own goals.',
+      }}
+    >
+      {error && (
+        <div className="alert alert-error mb-5" role="alert">
+          {error}
         </div>
-        <div className="nav-links flex gap-4">
-          <a
-            href="/"
-            className="text-white font-bold text-base px-3 py-2 rounded-md hover:bg-green-700 transition-colors"
-          >
-            Home
-          </a>
-          <a
-            href="/about-us"
-            className="text-white font-bold text-base px-3 py-2 rounded-md hover:bg-green-700 transition-colors"
-          >
-            More About Us
-          </a>
-          <a
-             href="/community"
-
-            className="text-white font-bold text-base px-3 py-2 rounded-md hover:bg-green-700 transition-colors"
-          >
-            Community
-          </a>
-          {/* <a
-            href="/signin.html"
-            className="text-white font-bold text-base px-3 py-2 rounded-md hover:bg-green-700 transition-colors"
-          >
-            Sign In
-          </a> */}
+      )}
+      {success && (
+        <div className="alert alert-success mb-5" role="status">
+          {success}
         </div>
-      </nav>
+      )}
 
-      <div className="container bg-white rounded-lg shadow-md p-6 w-full max-w-md mt-10">
-        <h1 className="text-2xl font-semibold text-green-800 text-center mb-4">Sign Up</h1>
-        
-        {error && (
-          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
-            <span className="block sm:inline">{error}</span>
-          </div>
-        )}
-        
-        {success && (
-          <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative mb-4" role="alert">
-            <span className="block sm:inline">{success}</span>
-          </div>
-        )}
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <div>
+          <label htmlFor="username" className="field-label">Full name</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            value={formData.username}
+            onChange={handleChange}
+            placeholder="Your full name"
+            autoComplete="name"
+            required
+            className="field"
+          />
+        </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Personal Information */}
-          <div className="form-group">
-            <label htmlFor="username" className="block text-gray-700 text-sm font-bold mb-2">
-              Full Name
-            </label>
-            <input
-              type="text"
-              id="username"
-              name="username"
-              value={formData.username}
-              onChange={handleChange}
-              placeholder="Enter your full name"
-              required
-              className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-            />
-          </div>
+        <div>
+          <label htmlFor="email" className="field-label">Email</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            value={formData.email}
+            onChange={handleChange}
+            placeholder="you@example.com"
+            autoComplete="email"
+            required
+            className="field"
+          />
+        </div>
 
-          <div className="form-group">
-            <label htmlFor="email" className="block text-gray-700 text-sm font-bold mb-2">
-              Email
-            </label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              placeholder="Enter your email"
-              required
-              className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="password" className="block text-gray-700 text-sm font-bold mb-2">
-              Password
-            </label>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label htmlFor="password" className="field-label">Password</label>
             <input
               type="password"
               id="password"
@@ -165,88 +129,70 @@ const SignUpPage = () => {
               value={formData.password}
               onChange={handleChange}
               placeholder="Create a password"
+              autoComplete="new-password"
               required
-              className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+              className="field"
             />
           </div>
-
-          <div className="form-group">
-            <label htmlFor="confirmPassword" className="block text-gray-700 text-sm font-bold mb-2">
-              Confirm Password
-            </label>
+          <div>
+            <label htmlFor="confirmPassword" className="field-label">Confirm password</label>
             <input
               type="password"
               id="confirmPassword"
               name="confirmPassword"
               value={formData.confirmPassword}
               onChange={handleChange}
-              placeholder="Confirm your password"
+              placeholder="Type it again"
+              autoComplete="new-password"
               required
-              className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+              className="field"
             />
           </div>
+        </div>
 
-          {/* Work and Investment Preferences */}
-          <div className="form-group">
-            <label htmlFor="occupation" className="block text-gray-700 text-sm font-bold mb-2">
-              Your Job
-            </label>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label htmlFor="occupation" className="field-label">Your job</label>
             <input
               type="text"
               id="occupation"
               name="occupation"
               value={formData.occupation}
               onChange={handleChange}
-              placeholder="Enter your job"
-              className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+              placeholder="e.g. Engineer"
+              className="field"
             />
           </div>
-
-          <div className="form-group">
-            <label htmlFor="investmentType" className="block text-gray-700 text-sm font-bold mb-2">
-              Preferred Investment Type
-            </label>
+          <div>
+            <label htmlFor="investmentType" className="field-label">Preferred investment</label>
             <select
               id="investmentType"
               name="investmentType"
               value={formData.investmentType}
               onChange={handleChange}
-              className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+              className="field"
             >
-              <option value="real-estate">Real Estate</option>
+              <option value="real-estate">Real estate</option>
               <option value="gold">Gold</option>
               <option value="dollars">Dollars</option>
               <option value="stocks">Stocks</option>
               <option value="other">Other</option>
             </select>
           </div>
+        </div>
 
-          {/* Submit Button */}
-          <div className="form-group">
-            <button 
-              type="submit" 
-              className="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline w-full"
-            >
-              Sign Up
-            </button>
-          </div>
+        <button type="submit" className="btn btn-primary w-full">
+          Create account
+        </button>
 
-          {/* Links */}
-          <div className="form-footer text-center mt-4">
-            <p className="text-gray-700 text-sm">
-              Already have an account?{' '}
-              <a href="/signin" className="text-green-600 hover:underline">
-                Sign In
-              </a>
-            </p>
-          </div>
-        </form>
-      </div>
-
-      <footer className="bg-green-500 text-white text-center py-3 fixed bottom-0 w-full">
-        <p>&copy; INVESTLY. All rights reserved.</p>
-      </footer>
-    </div>
+        <p className="text-center text-sm text-ink-soft">
+          Already have an account?{' '}
+          <Link to="/signin" className="font-semibold text-brand-deep hover:underline">
+            Sign in
+          </Link>
+        </p>
+      </form>
+    </AuthLayout>
   );
 };
 

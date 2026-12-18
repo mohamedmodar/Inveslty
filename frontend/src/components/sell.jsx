@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from './Navbar';
+import Footer from './Footer';
+import SkylineMark from './SkylineMark';
+import { findDistrict, formatEGP } from '../data/districts';
 import { API_BASE_URL } from '../config';
 
 const SellPropertyPage = () => {
@@ -69,80 +72,108 @@ const SellPropertyPage = () => {
     }
   };
 
+  const districtInfo = findDistrict(formData.district);
+
+  const numberField = ({ name, label, suffix }) => (
+    // plain render helper (not a component) so inputs keep focus while typing
+    <div>
+      <label htmlFor={name} className="field-label">{label}</label>
+      <div className="relative">
+        <input
+          type="number"
+          id={name}
+          name={name}
+          value={formData[name]}
+          onChange={handleChange}
+          className={`field num ${suffix ? 'pr-12' : ''}`}
+        />
+        {suffix && (
+          <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-ink-soft">{suffix}</span>
+        )}
+      </div>
+    </div>
+  );
+
   return (
-    <div className="bg-gray-100 min-h-screen">
+    <div className="flex min-h-screen flex-col bg-paper">
       <Navbar />
-      <main className="max-w-3xl mx-auto py-8 px-4">
-        <section className="bg-white rounded-lg shadow-md p-6">
-          <h1 className="text-3xl font-bold text-black text-center mb-2">Sell Your Property</h1>
-          <p className="text-lg text-gray-700 text-center mb-6">
-            Provide the details of your property to get an estimated market price instantly.
+      <main className="mx-auto w-full max-w-6xl flex-grow px-5 py-12 sm:px-8 lg:py-16">
+        <header className="max-w-2xl">
+          <h1 className="display text-4xl sm:text-5xl">Estimate your apartment’s price</h1>
+          <p className="mt-4 text-lg leading-relaxed text-ink-soft">
+            Describe the apartment and our model, trained on Alexandria listings, estimates what it
+            would sell for today.
           </p>
-          <form onSubmit={handleSubmit} className="space-y-4">
+        </header>
+
+        <div className="mt-10 grid gap-8 lg:grid-cols-[1.5fr_1fr]">
+          <form onSubmit={handleSubmit} className="panel space-y-6 p-6 sm:p-8">
             {/* District */}
-            <div className="form-group">
-              <label htmlFor="district" className="block text-gray-700 text-sm font-bold mb-2">District:</label>
-              <select name="district" value={formData.district} onChange={handleChange} className="shadow appearance-none border rounded w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+            <div>
+              <label htmlFor="district" className="field-label">District</label>
+              <select id="district" name="district" value={formData.district} onChange={handleChange} className="field">
                 {districts.map(d => <option key={d} value={d}>{d}</option>)}
               </select>
             </div>
 
-            {/* Rooms and Baths (Side-by-side) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="form-group">
-                <label htmlFor="rooms" className="block text-gray-700 text-sm font-bold mb-2">Rooms:</label>
-                <input type="number" name="rooms" value={formData.rooms} onChange={handleChange} className="shadow appearance-none border rounded w-full py-3 px-4 text-gray-700"/>
-              </div>
-              <div className="form-group">
-                  <label htmlFor="baths" className="block text-gray-700 text-sm font-bold mb-2">Baths:</label>
-                  <input type="number" name="baths" value={formData.baths} onChange={handleChange} className="shadow appearance-none border rounded w-full py-3 px-4 text-gray-700"/>
-              </div>
+            <div className="grid grid-cols-2 gap-5">
+              {numberField({ name: 'rooms', label: 'Rooms' })}
+              {numberField({ name: 'baths', label: 'Bathrooms' })}
+              {numberField({ name: 'Size in Meters', label: 'Size', suffix: 'm²' })}
+              {numberField({ name: 'floor', label: 'Floor' })}
             </div>
 
-            {/* Size and Floor (Side-by-side) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="form-group">
-                  <label htmlFor="Size in Meters" className="block text-gray-700 text-sm font-bold mb-2">Size (sqm):</label>
-                  <input type="number" name="Size in Meters" value={formData['Size in Meters']} onChange={handleChange} className="shadow appearance-none border rounded w-full py-3 px-4 text-gray-700"/>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label htmlFor="Finish Type" className="field-label">Finish</label>
+                <select id="Finish Type" name="Finish Type" value={formData['Finish Type']} onChange={handleChange} className="field">
+                  {finishTypes.map(ft => <option key={ft} value={ft}>{ft}</option>)}
+                </select>
               </div>
-              <div className="form-group">
-                  <label htmlFor="floor" className="block text-gray-700 text-sm font-bold mb-2">Floor:</label>
-                  <input type="number" name="floor" value={formData.floor} onChange={handleChange} className="shadow appearance-none border rounded w-full py-3 px-4 text-gray-700"/>
+              <div>
+                <label htmlFor="View" className="field-label">View</label>
+                <select id="View" name="View" value={formData['View']} onChange={handleChange} className="field">
+                  {viewTypes.map(vt => <option key={vt} value={vt}>{vt}</option>)}
+                </select>
               </div>
             </div>
 
-            {/* Finish Type */}
-            <div className="form-group">
-              <label htmlFor="Finish Type" className="block text-gray-700 text-sm font-bold mb-2">Finish Type:</label>
-              <select name="Finish Type" value={formData['Finish Type']} onChange={handleChange} className="shadow appearance-none border rounded w-full py-3 px-4 text-gray-700">
-                {finishTypes.map(ft => <option key={ft} value={ft}>{ft}</option>)}
-              </select>
+            <div className="sm:w-1/2 sm:pr-2.5">
+              {numberField({ name: 'Year Built', label: 'Year built' })}
             </div>
 
-            {/* View */}
-            <div className="form-group">
-              <label htmlFor="View" className="block text-gray-700 text-sm font-bold mb-2">View:</label>
-              <select name="View" value={formData['View']} onChange={handleChange} className="shadow appearance-none border rounded w-full py-3 px-4 text-gray-700">
-                {viewTypes.map(vt => <option key={vt} value={vt}>{vt}</option>)}
-              </select>
-            </div>
-            
-            {/* Year Built */}
-            <div className="form-group">
-                <label htmlFor="Year Built" className="block text-gray-700 text-sm font-bold mb-2">Year Built:</label>
-                <input type="number" name="Year Built" value={formData['Year Built']} onChange={handleChange} className="shadow appearance-none border rounded w-full py-3 px-4 text-gray-700"/>
-            </div>
-
-            <button type="submit" className="bg-green-500 hover:bg-green-700 text-white font-bold py-3 px-4 rounded focus:outline-none focus:shadow-outline mx-auto block w-full text-lg" disabled={loading}>
-              {loading ? 'Estimating...' : 'Get Estimated Price'}
+            <button type="submit" className="btn btn-primary w-full text-lg" disabled={loading}>
+              {loading ? (
+                <>
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                  Estimating…
+                </>
+              ) : (
+                'Estimate price'
+              )}
             </button>
           </form>
-        </section>
-      </main>
 
-      <footer className="bg-green-500 text-white text-center py-3">
-        <p>&copy; INVESTLY. All rights reserved.</p>
-      </footer>
+          {/* District context */}
+          <aside className="flex flex-col overflow-hidden rounded-[20px] bg-ink text-paper lg:sticky lg:top-24 lg:self-start">
+            <div className="p-6 sm:p-8">
+              <p className="text-sm text-paper/60">Average asking price in</p>
+              <p className="display-condensed mt-1 text-3xl">{districtInfo?.name ?? formData.district}</p>
+              {districtInfo && (
+                <p className="num mt-2 text-2xl font-semibold text-brand-tint">
+                  EGP {formatEGP(districtInfo.price)} <span className="text-base font-normal text-paper/60">per m²</span>
+                </p>
+              )}
+              <p className="mt-5 text-sm leading-relaxed text-paper/60">
+                District averages are a reference point. Your estimate also accounts for size, rooms,
+                floor, finish, view and age.
+              </p>
+            </div>
+            <SkylineMark className="h-28 w-full text-paper/20" highlight={districtInfo?.name} />
+          </aside>
+        </div>
+      </main>
+      <Footer />
     </div>
   );
 };

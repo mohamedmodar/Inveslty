@@ -45,15 +45,15 @@ const Chatbot = () => {
 
     return (
         <div>
-            <div className="chat-icon" onClick={toggleChat}>
-                <IoChatbubbles size={30} color="white" />
-            </div>
+            <button type="button" className="chat-icon" onClick={toggleChat} aria-label={isOpen ? "Close assistant" : "Ask the Investly assistant"} aria-expanded={isOpen}>
+                <IoChatbubbles size={26} color="white" />
+            </button>
 
             {isOpen && (
-                <div className="chat-window">
+                <div className="chat-window" role="dialog" aria-label="Investly assistant">
                     <div className="chat-header">
-                        <h2>Chatbot</h2>
-                        <button onClick={toggleChat}>X</button>
+                        <h2>Investly assistant</h2>
+                        <button onClick={toggleChat} aria-label="Close assistant">✕</button>
                     </div>
                     <div className="chat-messages">
                         {messages.map((msg, index) => (
@@ -80,7 +80,8 @@ const Chatbot = () => {
                             value={input}
                             onChange={(e) => setInput(e.target.value)}
                             onKeyPress={(e) => e.key === 'Enter' && handleSend()}
-                            placeholder="Type a message..."
+                            placeholder="Ask about districts, gold or dollars"
+                            aria-label="Message"
                         />
                         <button onClick={handleSend}>Send</button>
                     </div>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from './Navbar';
+import Footer from './Footer';
 import { useUser } from '../context/UserContext';
 import { API_BASE_URL } from '../config';
 
@@ -126,65 +127,112 @@ const InvestmentPage = () => {
     }
   };
 
+  const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
   return (
-    <div className="bg-gray-100 min-h-screen">
+    <div className="flex min-h-screen flex-col bg-paper">
       <Navbar />
 
-      <main className="max-w-3xl mx-auto py-8 px-4">
-        <section className="investment-form bg-white rounded-lg shadow-md p-6">
-          <h1 className="text-2xl font-semibold text-green-600 text-center mb-4">
-            Investment Profile Questionnaire
-          </h1>
-          <p className="text-center mb-6">
-            Answer a few questions to help us understand your investment needs.
+      <main className="mx-auto w-full max-w-5xl flex-grow px-5 py-12 sm:px-8 lg:py-16">
+        <header className="max-w-2xl">
+          <h1 className="display text-4xl sm:text-5xl">Your investment profile</h1>
+          <p className="mt-4 text-lg leading-relaxed text-ink-soft">
+            Answer nine questions. We compare Alexandria property, gold and US dollars against your
+            answers and recommend the best fit.
           </p>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {Object.entries(investment_questions).map(([key, value]) => (
-              <div key={key} className="form-group">
-                <label htmlFor={key} className="block text-gray-700 text-sm font-bold mb-2">
-                  {value.question}
-                </label>
+        </header>
+
+        <form onSubmit={handleSubmit} className="mt-10">
+          <div className="panel divide-y divide-line">
+            {Object.entries(investment_questions).map(([key, value], idx) => (
+              <fieldset key={key} aria-labelledby={`q-${key}`} className="grid gap-4 px-6 py-6 sm:px-8 md:grid-cols-[2.5rem_1fr_1.3fr] md:items-center">
+                <span className="num hidden text-sm font-semibold text-ink-soft md:block" aria-hidden="true">
+                  {idx + 1}
+                </span>
+                <span id={`q-${key}`} className="font-semibold md:pr-6">{value.question}</span>
                 {value.options.length > 0 ? (
-                  <select
-                    name={key}
-                    id={key}
-                    value={formData[key]}
-                    onChange={handleChange}
-                    className="shadow appearance-none border rounded w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                  >
-                    {value.options.map(opt => <option key={opt} value={opt}>{opt.charAt(0).toUpperCase() + opt.slice(1)}</option>)}
-                  </select>
+                  <div className="flex flex-wrap gap-2">
+                    {value.options.map((opt) => {
+                      const checked = formData[key] === opt;
+                      return (
+                        <label
+                          key={opt}
+                          className={`cursor-pointer select-none rounded-full px-4 py-2 text-sm font-medium transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand ${
+                            checked
+                              ? 'bg-ink text-paper'
+                              : 'bg-paper text-ink ring-1 ring-line hover:ring-ink-soft'
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name={key}
+                            value={opt}
+                            checked={checked}
+                            onChange={handleChange}
+                            className="sr-only"
+                          />
+                          {capitalize(opt)}
+                        </label>
+                      );
+                    })}
+                  </div>
+                ) : key === 'investment_capital' ? (
+                  <div className="relative">
+                    <input
+                      type="number"
+                      name={key}
+                      id={key}
+                      value={formData[key]}
+                      onChange={handleChange}
+                      className="field num pr-16 text-lg font-semibold"
+                      aria-label={value.question}
+                    />
+                    <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-ink-soft">
+                      EGP
+                    </span>
+                  </div>
                 ) : (
                   <input
-                    type={key === 'investment_capital' ? 'number' : 'text'}
+                    type="text"
                     name={key}
                     id={key}
                     value={formData[key]}
                     onChange={handleChange}
-                    className="shadow appearance-none border rounded w-full py-3 px-4 text-gray-700"
-                    placeholder={key === 'additional_requests' ? 'e.g., I prefer properties in a specific neighborhood' : ''}
+                    className="field"
+                    aria-label={value.question}
+                    placeholder="e.g. I prefer properties in a specific neighbourhood"
                   />
                 )}
-              </div>
+              </fieldset>
             ))}
-
-            <button type="submit" className="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline mx-auto block w-full" disabled={loading}>
-              {loading ? 'Analyzing...' : 'Get Investment Advice'}
-            </button>
-          </form>
+          </div>
 
           {error && (
-            <div className="mt-6 p-4 bg-red-100 border border-red-400 text-red-700 rounded text-center">
-              <h2 className="text-xl font-bold">Error:</h2>
-              <p>{error}</p>
+            <div className="alert alert-error mt-6" role="alert">
+              <p className="font-semibold">We couldn’t get your advice.</p>
+              <p className="mt-1">{error}</p>
             </div>
           )}
-        </section>
+
+          <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+            <button type="submit" className="btn btn-primary min-w-[16rem]" disabled={loading}>
+              {loading ? (
+                <>
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                  Analysing your profile…
+                </>
+              ) : (
+                'Get investment advice'
+              )}
+            </button>
+            {loading && (
+              <p className="text-sm text-ink-soft">This can take up to a minute.</p>
+            )}
+          </div>
+        </form>
       </main>
 
-      <footer className="bg-green-500 text-white text-center py-2">
-        <p>&copy; INVESTLY. All rights reserved.</p>
-      </footer>
+      <Footer />
     </div>
   );
 };

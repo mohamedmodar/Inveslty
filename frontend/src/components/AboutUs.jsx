@@ -1,49 +1,15 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
 import mohamedImage from '../assets/mohamed.JPG';
 import hossamImage from '../assets/hossam.jpg';
 import youssefImage from '../assets/youssef.jpg';
 import mohnadImage from '../assets/mohnad.jpg';
 import robertImage from '../assets/robert.jpg';
-import logoImage from '../assets/logo.png';
 import Navbar from './Navbar';
+import Footer from './Footer';
+import SkylineMark from './SkylineMark';
 
 const AboutUs = () => {
   const [hoveredCard, setHoveredCard] = useState(null);
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.3
-      }
-    }
-  };
-
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        duration: 0.5
-      }
-    }
-  };
-
-  const cardVariants = {
-    initial: { scale: 1 },
-    hover: { 
-      scale: 1.05,
-      transition: {
-        duration: 0.3,
-        type: "spring",
-        stiffness: 300
-      }
-    }
-  };
 
   const teamMembers = [
     {
@@ -88,143 +54,95 @@ const AboutUs = () => {
     }
   ];
 
+  const values = [
+    { title: "Innovation", description: "Price models and AI advice built for one city, instead of generic national averages." },
+    { title: "Trust", description: "Every recommendation shows its pros, cons and risk, so you can check our reasoning." },
+    { title: "Growth", description: "Help for first-time investors as much as for people managing a portfolio." },
+  ];
+
   return (
-    <div className="bg-white min-h-screen flex flex-col">
+    <div className="flex min-h-screen flex-col bg-paper">
       <Navbar />
-      
+
       <main className="flex-grow">
-        {/* Hero Section */}
-        <motion.section 
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="text-center py-16 px-4 bg-white text-green-800"
-        >
-          <motion.h1 
-            initial={{ scale: 0.8 }}
-            animate={{ scale: 1 }}
-            transition={{ duration: 0.5 }}
-            className="text-5xl font-bold mb-6"
-          >
-            About Investly
-          </motion.h1>
-          <motion.p 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.3 }}
-            className="text-xl max-w-3xl mx-auto"
-          >
-            Empowering investors with intelligent insights and data-driven decisions
-          </motion.p>
-        </motion.section>
+        {/* Hero */}
+        <section className="relative overflow-hidden">
+          <div className="mx-auto grid max-w-7xl gap-10 px-5 pb-16 pt-14 sm:px-8 lg:grid-cols-12 lg:pt-20">
+            <div className="lg:col-span-7">
+              <h1 className="display text-5xl sm:text-6xl">About Investly</h1>
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft">
+                Investly started as our graduation project: a way for people in Alexandria to compare
+                property, gold and US dollars with real local data instead of guesswork.
+              </p>
+            </div>
+            <div className="flex items-end lg:col-span-5">
+              <SkylineMark className="h-32 w-full text-ink/15 sm:h-40" highlight="San Stefano" />
+            </div>
+          </div>
+          <div className="shoreline" />
+        </section>
 
-        {/* Mission Section */}
-        <motion.section 
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className="py-16 px-4 max-w-6xl mx-auto"
-        >
-          <motion.div variants={itemVariants} className="text-center mb-12">
-            <h2 className="text-3xl font-bold mb-6 text-green-800">Our Mission</h2>
-            <p className="text-lg text-gray-700 leading-relaxed">
-              At Investly, we're revolutionizing the way people invest by combining cutting-edge technology
-              with financial expertise. Our platform provides intelligent insights and data-driven recommendations
-              to help investors make informed decisions and achieve their financial goals.
-            </p>
-          </motion.div>
+        {/* Mission */}
+        <section className="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <h2 className="display text-3xl sm:text-4xl">Our mission</h2>
+          </div>
+          <p className="text-lg leading-relaxed text-ink-soft lg:col-span-7">
+            We combine data science with financial know-how to help investors make informed decisions.
+            Our price model is trained on Alexandria listings, and our advice weighs every option
+            against your own goals, budget and appetite for risk.
+          </p>
 
-          <motion.div 
-            variants={itemVariants}
-            className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12"
-          >
-            {[
-              { title: "Innovation", description: "Pushing the boundaries of financial technology" },
-              { title: "Trust", description: "Building reliable and secure investment solutions" },
-              { title: "Growth", description: "Empowering investors to achieve their financial goals" }
-            ].map((item, index) => (
-              <motion.div
-                key={index}
-                whileHover={{ y: -10 }}
-                className="bg-white p-6 rounded-lg shadow-lg"
-              >
-                <h3 className="text-xl font-bold mb-3 text-green-700">{item.title}</h3>
-                <p className="text-gray-600">{item.description}</p>
-              </motion.div>
+          <dl className="grid gap-px overflow-hidden rounded-[20px] bg-line ring-1 ring-line sm:grid-cols-3 lg:col-span-12">
+            {values.map((item) => (
+              <div key={item.title} className="bg-white p-7">
+                <dt className="display-condensed text-2xl text-brand-deep">{item.title}</dt>
+                <dd className="mt-2 leading-relaxed text-ink-soft">{item.description}</dd>
+              </div>
             ))}
-          </motion.div>
-        </motion.section>
+          </dl>
+        </section>
 
-        {/* Team Section */}
-        <section className="py-16 px-4 bg-gray-50">
-          <motion.h2 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="text-3xl font-bold text-center mb-12 text-green-800"
-          >
-            Meet Our Team
-          </motion.h2>
-          
-          <motion.div 
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8 max-w-7xl mx-auto"
-          >
-            {teamMembers.map((member, index) => (
-              <motion.div
-                key={index}
-                variants={itemVariants}
-                whileHover="hover"
-                initial="initial"
-                onHoverStart={() => setHoveredCard(index)}
-                onHoverEnd={() => setHoveredCard(null)}
-                className="bg-white rounded-xl shadow-lg overflow-hidden transform transition-all duration-300"
-              >
-                <div className="relative overflow-hidden">
-                  <motion.img
-                    whileHover={{ scale: 1.1 }}
-                    transition={{ duration: 0.3 }}
-                    src={member.image}
-                    alt={member.name}
-                    className="w-full h-64 object-cover"
-                  />
-                  {hoveredCard === index && (
-                    <motion.div
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      className="absolute inset-0 bg-green-600 bg-opacity-80 flex items-center justify-center"
-                    >
-                      <div className="text-white text-center p-4">
-                        <h3 className="text-xl font-bold mb-2">{member.name}</h3>
-                        <p className="mb-2">{member.role}</p>
-                        <div className="flex justify-center space-x-4">
-                          <a href={member.linkedin} className="hover:text-green-200">
-                            <i className="fab fa-linkedin text-2xl"></i>
-                          </a>
-                          <a href={member.github} className="hover:text-green-200">
-                            <i className="fab fa-github text-2xl"></i>
-                          </a>
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
-                </div>
-             
-              </motion.div>
-            ))}
-          </motion.div>
+        {/* Team */}
+        <section className="border-t border-line bg-white py-20">
+          <div className="mx-auto max-w-7xl px-5 sm:px-8">
+            <h2 className="display text-3xl sm:text-4xl">The team</h2>
+            <p className="mt-3 max-w-xl text-ink-soft">Five students, one city, and a lot of price data.</p>
+
+            <ul className="mt-12 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-5">
+              {teamMembers.map((member, index) => (
+                <li
+                  key={member.id}
+                  className="group"
+                  onMouseEnter={() => setHoveredCard(index)}
+                  onMouseLeave={() => setHoveredCard(null)}
+                >
+                  <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-paper-deep">
+                    <img
+                      src={member.image}
+                      alt={member.name}
+                      loading="lazy"
+                      className={`h-full w-full object-cover transition-transform duration-500 ${hoveredCard === index ? 'scale-105' : ''}`}
+                    />
+                    <div className="absolute inset-x-0 bottom-0 flex justify-center gap-4 bg-gradient-to-t from-ink/80 to-transparent pb-4 pt-12 text-paper opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100">
+                      <a href={member.linkedin} aria-label={`${member.name} on LinkedIn`} className="hover:text-brand-tint">
+                        <i className="fab fa-linkedin text-2xl"></i>
+                      </a>
+                      <a href={member.github} aria-label={`${member.name} on GitHub`} className="hover:text-brand-tint">
+                        <i className="fab fa-github text-2xl"></i>
+                      </a>
+                    </div>
+                  </div>
+                  <p className="mt-4 font-semibold">{member.name}</p>
+                  <p className="text-sm text-ink-soft">{member.role}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       </main>
 
-      <motion.footer 
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.5 }}
-        className="bg-green-500 text-white text-center py-6"
-      >
-        <p className="text-lg">&copy; INVESTLY. All rights reserved.</p>
-      </motion.footer>
+      <Footer />
     </div>
   );
 };
